@@ -1,0 +1,1 @@
+Expanded enterprise scaffold with workforce, payroll, projects, finance, inventory, assets, clients, analytics, and API placeholders.

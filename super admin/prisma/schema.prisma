@@ -1,0 +1,8 @@
+
+model User { id Int @id @default(autoincrement()) email String @unique }
+model Employee { id Int @id @default(autoincrement()) employeeCode String @unique }
+model Attendance { id Int @id @default(autoincrement()) }
+model Payroll { id Int @id @default(autoincrement()) }
+model Project { id Int @id @default(autoincrement()) }
+model InventoryItem { id Int @id @default(autoincrement()) }
+model Asset { id Int @id @default(autoincrement()) }

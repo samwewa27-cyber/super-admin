@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildMaster - Super Admin Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 160px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px;
+            margin-bottom: 24px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 22px;
+            background: white;
+            color: #1e40af;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        .logo-subtext {
+            font-size: 9px;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-bottom: 120px;
+        }
+
+        .nav-item {
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left: 3px solid white;
+            padding-left: 13px;
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .user-section {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f59e0b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            flex: 1;
+            font-size: 11px;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-status {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 10px;
+        }
+
+        .user-menu {
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            margin-left: 160px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 8px;
+            display: none;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            max-width: 400px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            background: none;
+            flex: 1;
+            font-size: 13px;
+            color: #6b7280;
+            outline: none;
+        }
+
+        .search-shortcut {
+            font-size: 10px;
+            color: #9ca3af;
+            background: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle {
+            font-size: 18px;
+            cursor: pointer;
+            color: #6b7280;
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .notifications {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-icon {
+            font-size: 18px;
+            color: #6b7280;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .language-flag {
+            font-size: 14px;
+        }
+
+        .date-selector {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .profile-role {
+            color: #6b7280;
+            font-size: 10px;
+        }
+
+        .profile-dropdown-arrow {
+            font-size: 14px;
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .main-content {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .welcome-section {
+            margin-bottom: 24px;
+        }
+
+        .welcome-text h1 {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .welcome-text p {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .stat-card-title {
+            color: #9ca3af;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-top: 8px;
+            margin-bottom: 6px;
+        }
+
+        .stat-trend {
+            font-size: 11px;
+            color: #10b981;
+        }
+
+        .stat-trend.negative {
+            color: #ef4444;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .chart-dropdown {
+            font-size: 12px;
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        .three-col-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .two-col-span {
+            grid-column: span 2;
+        }
+
+        .activity-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .card-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 12px;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .system-health {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .health-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .health-status {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .health-status-text {
+            color: #059669;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            flex-shrink: 0;
+        }
+
+        .health-status-message {
+            color: #059669;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .health-items {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .health-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 12px;
+        }
+
+        .health-item:last-child {
+            border-bottom: none;
+        }
+
+        .health-item-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .health-item-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #10b981;
+            font-weight: 500;
+        }
+
+        .quick-actions {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .action-btn:last-child {
+            border-bottom: none;
+        }
+
+        .action-btn:hover {
+            color: #2563eb;
+        }
+
+        .action-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .action-arrow {
+            margin-left: auto;
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        .check-in-out-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .check-card {
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .check-in-card {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .check-out-card {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .check-label {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .check-in-label { color: #1e40af; }
+        .check-out-label { color: #991b1b; }
+
+        .check-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .check-time-label {
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .check-in-time { color: #1e40af; }
+        .check-out-time { color: #991b1b; }
+
+        .check-time {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .modules-grid {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .modules-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+        }
+
+        .module-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 10px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .module-btn:hover {
+            color: #2563eb;
+        }
+
+        .module-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="#" class="logo">
+            <div class="logo-icon">⚙️</div>
+            <div class="logo-text">
+                <div>BuildMaster</div>
+                <div class="logo-subtext">SUPER ADMIN</div>
+            </div>
+        </a>
+
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="#" class="nav-link active"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🏢</span> Companies</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">👥</span> Users & Roles</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">👤</span> Employees</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">📋</span> Attendance</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">⏱️</span> Check In / Out</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">💰</span> Payroll</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🎯</span> Recruitment</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">📊</span> Projects</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">✓</span> Tasks & Milestones</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🤝</span> Clients</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">💵</span> Finance</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">📦</span> Inventory</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🚚</span> Assets</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">📈</span> Reports & Analytics</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">💬</span> Communication</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🎫</span> Support Tickets</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">⚙️</span> System Settings</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">📝</span> Audit Logs</a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><span class="nav-icon">🚪</span> Logout</a></li>
+        </ul>
+
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-avatar">SA</div>
+                <div class="user-details">
+                    <div class="user-name">Super Admin</div>
+                    <div class="user-status">Online</div>
+                </div>
+                <div class="user-menu">⋮</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="hamburger-btn">≡</button>
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search for anything..." />
+                    <span class="search-shortcut">Cmd K</span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="header-icons">
+                    <div class="theme-toggle">🌙</div>
+                    <div class="notifications">
+                        <div class="notification-icon">🔔</div>
+                        <div class="notification-badge">1</div>
+                    </div>
+                </div>
+
+                <div class="language-selector">
+                    <span class="language-flag">🇺🇸</span>
+                    <span>English</span>
+                </div>
+
+                <select class="date-selector">
+                    <option>May 12, 2025 - June 12, 2025</option>
+                    <option>Last Month</option>
+                    <option>Last Quarter</option>
+                    <option>Last Year</option>
+                </select>
+
+                <div class="user-profile">
+                    <div class="profile-avatar">SA</div>
+                    <div class="profile-info">
+                        <div class="profile-name">Super Admin</div>
+                        <div class="profile-role">Administrator</div>
+                    </div>
+                    <div class="profile-dropdown-arrow">▼</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1>Welcome back, Super Admin 👋</h1>
+                    <p>Here's what's happening with your system today.</p>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Total Companies</div>
+                            <div class="stat-value">32</div>
+                            <div class="stat-trend">↑ 12% this month</div>
+                        </div>
+                        <div class="stat-icon">🏢</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Total Employees</div>
+                            <div class="stat-value">1,248</div>
+                            <div class="stat-trend">↑ 8.3% this month</div>
+                        </div>
+                        <div class="stat-icon">👤</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Active Projects</div>
+                            <div class="stat-value">18</div>
+                            <div class="stat-trend">↑ 5.2% this month</div>
+                        </div>
+                        <div class="stat-icon">📊</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Monthly Revenue</div>
+                            <div class="stat-value">$2.48M</div>
+                            <div class="stat-trend">↑ 18.7% this month</div>
+                        </div>
+                        <div class="stat-icon">💰</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Pending Payments</div>
+                            <div class="stat-value">$245,600</div>
+                            <div class="stat-trend negative">↓ 2.5% this month</div>
+                        </div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Attendance Rate</div>
+                            <div class="stat-value">94.6%</div>
+                            <div class="stat-trend">↑ 6.4% this month</div>
+                        </div>
+                        <div class="stat-icon">✓</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+                <!-- Revenue Chart -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div class="chart-title">Revenue Overview</div>
+                        <select class="chart-dropdown">
+                            <option>This Month</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Project Status Chart -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div class="chart-title">Project Status</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="projectChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health, Activities Row -->
+            <div class="three-col-grid">
+                <!-- System Health -->
+                <div class="system-health">
+                    <div class="health-title">System Health</div>
+                    <div class="health-status">
+                        <div class="health-status-text">
+                            <span class="status-dot"></span>
+                            Excellent
+                        </div>
+                        <div class="health-status-message">All systems operational</div>
+                    </div>
+                    <div class="health-items">
+                        <div class="health-item">
+                            <span class="health-item-label">Server Status</span>
+                            <span class="health-item-status">
+                                <span class="status-dot"></span>
+                                Operational
+                            </span>
+                        </div>
+                        <div class="health-item">
+                            <span class="health-item-label">Database</span>
+                            <span class="health-item-status">
+                                <span class="status-dot"></span>
+                                Operational
+                            </span>
+                        </div>
+                        <div class="health-item">
+                            <span class="health-item-label">Storage</span>
+                            <span class="health-item-status">
+                                <span class="status-dot"></span>
+                                Operational
+                            </span>
+                        </div>
+                        <div class="health-item">
+                            <span class="health-item-label">Security</span>
+                            <span class="health-item-status">
+                                <span class="status-dot"></span>
+                                Operational
+                            </span>
+                        </div>
+                    </div>
+                    <a href="#" class="card-link" style="display: inline-block; margin-top: 16px;">View System Health</a>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="activity-card two-col-span">
+                    <div class="card-header">
+                        <div class="card-title">Recent Activities</div>
+                        <a href="#" class="card-link">View All Activities</a>
+                    </div>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon">🏢</div>
+                            <div class="activity-content">
+                                <div class="activity-text">New company ABC Construction Ltd registered</div>
+                                <div class="activity-time">2 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">👤</div>
+                            <div class="activity-content">
+                                <div class="activity-text">Employee John Doe checked in at Site A</div>
+                                <div class="activity-time">10 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">📋</div>
+                            <div class="activity-content">
+                                <div class="activity-text">New project Website Tower completed</div>
+                                <div class="activity-time">1 hour ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">💰</div>
+                            <div class="activity-content">
+                                <div class="activity-text">Payment of $25,000 received from XYZ Ltd</div>
+                                <div class="activity-time">3 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">👥</div>
+                            <div class="activity-content">
+                                <div class="activity-text">New user Sarah Smith added by HR Manager</div>
+                                <div class="activity-time">5 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance, Check-in/Out, Quick Actions Row -->
+            <div class="three-col-grid">
+                <!-- Today's Attendance -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div class="chart-title">Today's Attendance</div>
+                        <select class="chart-dropdown">
+                            <option>All Sites</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Check In / Out Overview -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div class="chart-title">Check In / Out Overview</div>
+                        <a href="#" class="card-link">View All</a>
+                    </div>
+                    <div class="check-in-out-container">
+                        <div class="check-card check-in-card">
+                            <div class="check-label check-in-label">Checked In</div>
+                            <div class="check-number">247</div>
+                            <div class="check-time-label check-in-time">Last check in</div>
+                            <div class="check-time">07:56 AM</div>
+                        </div>
+                        <div class="check-card check-out-card">
+                            <div class="check-label check-out-label">Checked Out</div>
+                            <div class="check-number">189</div>
+                            <div class="check-time-label check-out-time">Last check out</div>
+                            <div class="check-time">05:34 PM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="card-title">Quick Actions</div>
+                    <div class="action-buttons">
+                        <button class="action-btn">
+                            <span class="action-icon">🏢</span>
+                            <span>Add New Company</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                        <button class="action-btn">
+                            <span class="action-icon">👤</span>
+                            <span>Add New Employee</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                        <button class="action-btn">
+                            <span class="action-icon">📋</span>
+                            <span>Create New Project</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                        <button class="action-btn">
+                            <span class="action-icon">📢</span>
+                            <span>Post Announcement</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                        <button class="action-btn">
+                            <span class="action-icon">💰</span>
+                            <span>Generate Payroll</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                        <button class="action-btn">
+                            <span class="action-icon">📄</span>
+                            <span>Create Invoice</span>
+                            <span class="action-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules Grid -->
+            <div class="modules-grid">
+                <div class="modules-title">Top Modules</div>
+                <div class="module-grid">
+                    <a href="#" class="module-btn"><div class="module-icon">🏢</div><div>Companies</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">👤</div><div>Employees</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">📅</div><div>Attendance</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">💰</div><div>Payroll</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">📊</div><div>Projects</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">👥</div><div>Recruitment</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">🤝</div><div>Clients</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">💵</div><div>Finance</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">🚚</div><div>Assets</div></a>
+                    <a href="#" class="module-btn"><div class="module-icon">📦</div><div>Inventory</div></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Revenue Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: ['May 12', 'May 19', 'May 26', 'Jun 02', 'Jun 09'],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [350000, 380000, 420000, 450000, 480000],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#3b82f6',
+                    pointRadius: 5,
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: function(value) { return '$' + (value/1000).toFixed(0) + 'K'; } },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Project Status Chart
+        const projectCtx = document.getElementById('projectChart').getContext('2d');
+        new Chart(projectCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'In Progress', 'On Hold', 'Not Started'],
+                datasets: [{
+                    data: [6, 7, 3, 2],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6b7280'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Attendance Chart
+        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+        new Chart(attendanceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Absent', 'Late', 'On Leave'],
+                datasets: [{
+                    data: [247, 12, 18, 29],
+                    backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#8b5cf6'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    </script>
+</body>
+</html>
